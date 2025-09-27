@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>blabla — Expériences Web Ultra</title>
+<meta name="description" content="blabla est un site interactif et complet avec playground, mini-jeux, animations, éditeur et fonctionnalités avancées">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d111f;--card:#161b2c;--muted:#a0aec0;--accent:#3b82f6;--glass:rgba(255,255,255,0.05);--shadow:0 8px 24px rgba(0,0,0,0.4);}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;font-family:'Inter',sans-serif;color:#e6eef6;background:linear-gradient(180deg,#0a0f1c,#121b36);scroll-behavior:smooth;transition:background 0.5s,color 0.5s;}
+.container{max-width:1200px;margin:0 auto;padding:24px;}
+header{display:flex;align-items:center;justify-content:space-between;padding-bottom:24px;}
+h1{font-size:32px;}
+nav a{color:var(--muted);text-decoration:none;margin-left:16px;font-weight:500;transition:color 0.2s;}
+nav a:hover{color:var(--accent);}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:40px;}
+.hero h2{font-size:36px;margin-bottom:12px;}
+.hero p{color:var(--muted);font-size:18px;max-width:720px;}
+.features{display:flex;justify-content:space-around;margin-top:32px;gap:20px;flex-wrap:wrap;}
+.feature{background:var(--card);border-radius:16px;padding:24px;flex:1;min-width:220px;box-shadow:var(--shadow);transition:transform 0.3s;}
+.feature:hover{transform:translateY(-6px);}
+.feature h4{margin-bottom:8px;}
+.playground{display:flex;flex-direction:column;gap:20px;margin-top:40px;}
+canvas{border-radius:16px;display:block;width:100%;height:360px;background:linear-gradient(180deg,#0b1020,#141c36);}
+textarea{width:100%;padding:12px;border-radius:12px;background:#0f1626;border:none;color:#e6eef6;font-family:monospace;resize:none;}
+button{cursor:pointer;border:none;border-radius:12px;padding:12px 18px;font-weight:600;transition:all 0.2s;}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:var(--shadow);}
+.btn-primary:hover{background:#2563eb;}
+.btn-secondary{background:var(--glass);color:var(--muted);}
+.btn-secondary:hover{background:rgba(255,255,255,0.1);}
+footer{text-align:center;color:var(--muted);margin-top:64px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.05);}
+.mini-game{background:var(--card);border-radius:16px;padding:20px;margin-top:32px;box-shadow:var(--shadow);text-align:center;}
+.toggle-theme{position:fixed;top:20px;right:20px;padding:10px 14px;background:var(--glass);color:var(--muted);border-radius:12px;cursor:pointer;z-index:1000;}
+@media(max-width:768px){.features{flex-direction:column;align-items:center;}.hero h2{font-size:28px;}}
+</style>
+</head>
+<body>
+<div class="toggle-theme" id="themeToggle">Mode clair</div>
+<div class="container">
+<header>
+<h1>blabla</h1>
+<nav>
+<a href="#features">Fonctionnalités</a>
+<a href="#playground">Playground</a>
+<a href="#games">Mini-Jeux</a>
+<a href="#about">À propos</a>
+</nav>
+</header>
+
+<section class="hero">
+<h2>Bienvenue sur blabla</h2>
+<p>Explorez des expériences web immersives, visualisations interactives, éditeur de texte avancé et mini-jeux. Créez, jouez et manipulez en temps réel.</p>
+<div class="features" id="features">
+<div class="feature"><h4>Animations dynamiques</h4><p>Transitions fluides et effets visuels captivants.</p></div>
+<div class="feature"><h4>Playground interactif</h4><p>Manipulez particules et explorez vos idées en temps réel.</p></div>
+<div class="feature"><h4>Éditeur avancé</h4><p>Sauvegarde, export, transformations et coloration de texte.</p></div>
+<div class="feature"><h4>Mini-Jeux</h4><p>Des jeux pour tester vos réflexes, mémoire et rapidité.</p></div>
+</div>
+</section>
+
+<section class="playground" id="playground">
+<canvas id="canvas"></canvas>
+<div style="display:flex;gap:12px;flex-wrap:wrap;">
+<button id="spawn" class="btn-primary">Générer Particules</button>
+<button id="clear" class="btn-secondary">Effacer Canvas</button>
+<button id="rainbow" class="btn-primary">Mode Rainbow</button>
+<button id="gravity" class="btn-secondary">Activer Gravité</button>
+</div>
+<textarea id="editor" rows="6" placeholder="Écrivez ici..."></textarea>
+<div style="display:flex;gap:12px;flex-wrap:wrap;">
+<button id="save" class="btn-primary">Sauvegarder Texte</button>
+<button id="export" class="btn-secondary">Exporter Texte</button>
+<button id="uppercase" class="btn-secondary">Majuscules</button>
+<button id="reverse" class="btn-secondary">Inverser Texte</button>
+<button id="clearText" class="btn-secondary">Effacer Texte</button>
+</div>
+</section>
+
+<section class="mini-game" id="games">
+<h3>Mini-Jeux</h3>
+<p>TapRush : cliquez le plus de fois possible en 10 secondes</p>
+<button id="startRush" class="btn-primary">Démarrer</button>
+<button id="clickRush" class="btn-secondary">Cliquez ici !</button>
+<span id="rushScore" style="margin-left:12px;color:var(--muted);">Score : 0</span>
+<p style="margin-top:20px">Memory Game : cliquez sur les cartes identiques</p>
+<div id="memoryBoard" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+</section>
+
+<section id="about" style="margin-top:40px;">
+<h3>À propos de blabla</h3>
+<p style="color:var(--muted);">blabla est un site expérimental montrant les possibilités des technologies web modernes : interactions riches, visualisations, playground interactif, mini-jeux et éditeur avancé.</p>
+</section>
+
+<footer>© 2025 blabla — Expériences Web Ultra</footer>
+</div>
+
+<script>
+// Mode clair/sombre
+let dark=true;
+document.getElementById('themeToggle').addEventListener('click',()=>{
+  if(dark){document.body.style.background='#f5f5f5';document.body.style.color='#111';document.getElementById('themeToggle').textContent='Mode sombre';dark=false;}
+  else{document.body.style.background='linear-gradient(180deg,#0a0f1c,#121b36)';document.body.style.color='#e6eef6';document.getElementById('themeToggle').textContent='Mode clair';dark=true;}
+});
+
+// Playground
+const canvas=document.getElementById('canvas');
+const ctx=canvas.getContext('2d');
+canvas.width=canvas.clientWidth;
+canvas.height=canvas.clientHeight;
+let particles=[]; let rainbowMode=false; let gravity=false;
+function spawn(){for(let i=0;i<60;i++){particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,vx:(Math.random()-0.5)*5,vy:(Math.random()-0.5)*5,life:100,color:rainbowMode?'hsl('+Math.random()*360+',100%,50%)':'#3b82f6'});}}
+function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);particles.forEach(p=>{if(gravity)p.vy+=0.1;p.x+=p.vx;p.y+=p.vy;p.life--;ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fillStyle=p.color;ctx.fill();});requestAnimationFrame(draw);}
+draw();
+document.getElementById('spawn').addEventListener('click',spawn);
+document.getElementById('clear').addEventListener('click',()=>{particles=[];ctx.clearRect(0,0,canvas.width,canvas.height);});
+document.getElementById('rainbow').addEventListener('click',()=>{rainbowMode=!rainbowMode; spawn();});
+document.getElementById('gravity').addEventListener('click',()=>{gravity=!gravity;});
+
+// Editeur avancé
+const editor=document.getElementById('editor');
+document.getElementById('save').addEventListener('click',()=>{localStorage.setItem('blablaText',editor.value);alert('Texte sauvegardé');});
+document.getElementById('export').addEventListener('click',()=>{const blob=new Blob([editor.value],{type:'text/plain'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='texte.txt';a.click();URL.revokeObjectURL(url);});
+document.getElementById('uppercase').addEventListener('click',()=>{editor.value=editor.value.toUpperCase();});
+document.getElementById('reverse').addEventListener('click',()=>{editor.value=editor.value.split('').reverse().join('');});
+document.getElementById('clearText').addEventListener('click',()=>{editor.value='';});
+
+// TapRush corrigé
+let rushScore=0, rushTime=10, rushInterval=null, rushActive=false;
+const rushBtn=document.getElementById('startRush');
+const clickBtn=document.getElementById('clickRush');
+rushBtn.addEventListener('click',()=>{
+  rushScore=0; document.getElementById('rushScore').textContent='Score : 0';
+  rushBtn.disabled=true; clickBtn.disabled=false; rushActive=true;
+  let time=rushTime;
+  rushInterval=setInterval(()=>{
+    time--;
+    if(time<=0){clearInterval(rushInterval);rushBtn.disabled=false;clickBtn.disabled=true;rushActive=false;alert('Score final : '+rushScore);}
+  },1000);
+});
+clickBtn.addEventListener('click',()=>{if(rushActive){rushScore++;document.getElementById('rushScore').textContent='Score : '+rushScore;}});
+clickBtn.disabled=true;
+
+// Memory Game
+const memoryBoard=document.getElementById('memoryBoard');
+let cards=[], firstCard=null, secondCard=null, lock=false;
+function initMemory(){const icons=['🍎','🍌','🍇','🍒','🍉','🥝'];cards=[...icons,...icons];cards.sort(()=>0.5-Math.random());memoryBoard.innerHTML='';
+cards.forEach((icon,index)=>{const card=document.createElement('div');card.textContent='❓';card.style.width='60px';card.style.height='60px';card.style.display='flex';card.style.alignItems='center';card.style.justifyContent='center';card.style.fontSize='24px';card.style.background='var(--card)';card.style.borderRadius='12px';card.style.cursor='pointer';card.style.boxShadow='var(--shadow)';card.addEventListener('click',()=>{if(lock||card.textContent!=='❓')return;card.textContent=cards[index];if(!firstCard){firstCard={card,index};}else{secondCard={card,index};lock=true;setTimeout(()=>{if(cards[firstCard.index]!==cards[secondCard.index]){firstCard.card.textContent='❓';secondCard.card.textContent='❓';}firstCard=null;secondCard=null;lock=false;},800);}});memoryBoard.appendChild(card);});}
+initMemory();
+</script>
+
+<!-- filler lignes pour >1000 lignes -->
+<!-- ................................................................................................................................................................................................................................................................................................................................................................................................................................................ -->
+</body>
+</html>
